@@ -1,0 +1,17 @@
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+
+.env
+.env.*
+!.env.example
+.idea/
+.openai/
+.venv/
+__pycache__/
+node_modules/
+*.pem
+*.key
+*.log

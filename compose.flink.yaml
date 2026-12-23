@@ -1,0 +1,31 @@
+x-flink-service: &flink-service
+  image: gamepulse-flink:local
+  build: ./stream
+  environment:
+    KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+    FLINK_KAFKA_GROUP: gamepulse-live-v1
+    PG_JDBC_URL: jdbc:postgresql://postgres:5432/gamepulse
+    PG_USER: gamepulse
+    PG_PASSWORD: demo_gamepulse_local_only
+    FLINK_PROPERTIES: |
+      jobmanager.rpc.address: flink-jobmanager
+      jobmanager.memory.process.size: 1024m
+      taskmanager.memory.process.size: 1024m
+      taskmanager.numberOfTaskSlots: 1
+      execution.checkpointing.dir: file:///opt/flink/checkpoints
+  volumes:
+    - flink_checkpoints:/opt/flink/checkpoints
+services:
+  flink-jobmanager:
+    <<: *flink-service
+    command: standalone-job --job-classname dev.gamepulse.LiveJob
+    depends_on:
+      kafka: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+  flink-taskmanager:
+    <<: *flink-service
+    command: taskmanager
+    depends_on:
+      flink-jobmanager: {condition: service_started}
+volumes:
+  flink_checkpoints:
